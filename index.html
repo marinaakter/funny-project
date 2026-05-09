@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERN Handover Guide — ক্লায়েন্ট প্রজেক্ট ডেলিভারি গাইড</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="tailwind-config.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style type="text/tailwindcss">
+  @layer base {
+    :root {
+      --color-bg: 10 12 15;
+      --color-bg2: 17 19 24;
+      --color-bg3: 24 28 36;
+      --color-card: 19 22 30;
+      --color-line: 29 32 38;
+      --color-line-strong: 46 50 58;
+      --color-accent: 0 229 160;
+      --color-accent2: 0 153 255;
+      --color-accent3: 255 107 53;
+      --color-accent4: 199 125 255;
+      --color-text-main: 232 234 237;
+      --color-text-soft: 154 160 174;
+      --color-text-muted: 92 99 112;
+      --color-warning: 255 179 71;
+      --color-danger: 255 87 87;
+      color-scheme: dark;
+    }
+
+    html[data-theme="light"] {
+      --color-bg: 246 248 251;
+      --color-bg2: 255 255 255;
+      --color-bg3: 232 237 244;
+      --color-card: 255 255 255;
+      --color-line: 214 221 232;
+      --color-line-strong: 183 194 210;
+      --color-accent: 0 145 101;
+      --color-accent2: 0 112 204;
+      --color-accent3: 218 79 28;
+      --color-accent4: 126 65 190;
+      --color-text-main: 15 23 42;
+      --color-text-soft: 71 85 105;
+      --color-text-muted: 100 116 139;
+      --color-warning: 180 93 0;
+      --color-danger: 210 45 45;
+      color-scheme: light;
+    }
+
+    * { @apply box-border m-0 p-0; }
+    html { scroll-behavior: smooth; }
+    body { @apply min-h-screen overflow-x-hidden bg-bg font-syne text-[17px] text-textMain transition-colors duration-300; }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgb(var(--color-accent) / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--color-accent) / 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    code { @apply rounded bg-bg3 px-2 py-0.5 font-mono text-xs text-accent2; }
+    select, input[type="number"] { @apply rounded-md border border-lineStrong bg-bg3 px-3 py-2 font-mono text-sm text-textMain outline-none transition-colors focus:border-accent; }
+    select { @apply cursor-pointer; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { @apply bg-bg; }
+    ::-webkit-scrollbar-thumb { @apply rounded bg-bg3; }
+  }
+
+  @layer components {
+    .container { @apply relative z-[1] mx-auto max-w-[1100px] px-6; }
+    .hero { @apply relative py-[80px] pb-[60px] max-sm:py-[50px] max-sm:pb-10; }
+    .hero-glow {
+      @apply pointer-events-none absolute -right-[100px] top-5 h-[500px] w-[500px];
+      background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    }
+    .hero-top { @apply mb-7 flex items-center justify-between gap-4; }
+    .theme-toggle { @apply z-[2] inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-bg2 px-4 py-2 font-mono text-[15px] font-semibold text-textSoft transition-all hover:border-lineStrong hover:text-textMain; }
+    .theme-toggle-icon { @apply text-base leading-none; }
+    .hero-badge { @apply inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-1.5 font-mono text-sm font-semibold uppercase tracking-[0.08em] text-accent; }
+    .hero-badge::before { content: ''; @apply h-1.5 w-1.5 shrink-0 animate-pulseDot rounded-full bg-accent; }
+    .hero h1 { @apply mb-5 text-[clamp(42px,6.5vw,76px)] font-extrabold leading-[1.05] tracking-[-0.03em]; }
+    .hero h1 span { @apply bg-gradient-to-br from-accent to-accent2 bg-clip-text text-transparent; }
+    .hero p { @apply mb-10 max-w-[680px] font-bangla text-[21px] leading-[1.8] text-textSoft; }
+
+    .nav-tabs {
+      @apply mb-10 flex gap-1 overflow-x-auto rounded-[14px] border border-line bg-bg2 p-1.5 max-sm:gap-0.5;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { @apply shrink-0 cursor-pointer whitespace-nowrap rounded-[10px] border-0 bg-transparent px-5 py-3 font-syne text-[15px] font-semibold tracking-[0.02em] text-textSoft transition-all hover:bg-bg3 hover:text-textMain max-sm:px-3.5 max-sm:py-2 max-sm:text-[13px]; }
+    .tab-btn.active { @apply bg-accent text-black; }
+
+    .panel { @apply hidden animate-fadeIn; }
+    .panel.active { @apply block; }
+    .section-label { @apply mb-5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-textMuted; }
+
+    .card { @apply rounded-xl2 border border-line bg-card p-6 transition-colors hover:border-lineStrong; }
+    .card-grid { @apply mb-4 grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 max-sm:grid-cols-1; }
+    .card-header { @apply mb-4 flex items-start justify-between gap-3; }
+    .card-title { @apply text-[19px] font-bold tracking-[-0.01em]; }
+    .card-price { @apply whitespace-nowrap font-mono text-xl font-medium text-accent; }
+    .card-price small { @apply font-syne text-xs text-textSoft; }
+
+    .badge { @apply inline-block rounded-full px-2.5 py-[3px] text-xs font-bold uppercase tracking-[0.05em]; }
+    .badge-best { @apply border border-accent/25 bg-accent/10 text-accent; }
+    .badge-free { @apply border border-accent/15 bg-accent/10 text-accent; }
+    .badge-warn { @apply border border-warning/20 bg-warning/10 text-warning; }
+    .badge-info { @apply border border-accent2/20 bg-accent2/10 text-accent2; }
+
+    .pros-cons { @apply mt-3.5 grid grid-cols-1 gap-1.5 font-bangla text-base; }
+    .pro, .con { @apply flex items-start gap-2 rounded-md px-2.5 py-1.5; }
+    .pro { @apply bg-accent/5 text-textSoft; }
+    .pro::before { content: '✓'; @apply shrink-0 font-bold text-accent; }
+    .con { @apply bg-danger/5 text-textMuted; }
+    .con::before { content: '✕'; @apply shrink-0 font-bold text-danger; }
+
+    .rec-box { @apply relative mb-6 overflow-hidden rounded-xl2 border border-accent/20 bg-gradient-to-br from-accent/10 to-accent2/10 px-6 py-5; }
+    .rec-box::before { content: ''; @apply absolute left-0 right-0 top-0 h-0.5 bg-gradient-to-r from-accent to-accent2; }
+    .rec-box-title { @apply mb-1.5 text-sm font-bold tracking-[0.02em] text-accent; }
+    .rec-box p { @apply font-bangla text-[17px] leading-[1.7] text-textSoft; }
+
+    .data-table { @apply w-full border-collapse text-base; }
+    .data-table th { @apply border-b border-line px-4 py-3 text-left font-mono text-xs font-bold uppercase tracking-[0.1em] text-textMuted; }
+    .data-table td { @apply border-b border-line px-4 py-3.5 font-bangla leading-normal text-textSoft; }
+    .data-table tr:last-child td { @apply border-b-0; }
+    .data-table tr:hover td { @apply bg-bg3 text-textMain; }
+    .data-table td:first-child { @apply font-syne font-semibold text-textMain; }
+
+    .metrics-row { @apply mb-6 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 max-sm:grid-cols-2; }
+    .metric-card { @apply rounded-lg border border-line bg-bg2 px-5 py-4; }
+    .metric-label { @apply mb-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-textMuted; }
+    .metric-value { @apply font-mono text-2xl font-medium text-textMain; }
+
+    .calc-wrapper { @apply grid grid-cols-2 gap-5 max-[700px]:grid-cols-1; }
+    .calc-inputs { @apply flex flex-col gap-3; }
+    .calc-row { @apply flex items-center justify-between gap-3 rounded-lg border border-line bg-bg2 px-[18px] py-3.5; }
+    .calc-row label { @apply shrink-0 font-bangla text-base text-textSoft; }
+    .calc-output { @apply flex flex-col rounded-xl2 border border-line bg-bg2 p-6; }
+    .output-title { @apply mb-5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-textMuted; }
+    .output-row { @apply flex items-center justify-between border-b border-line py-3 text-base; }
+    .output-row:last-of-type { @apply border-b-0; }
+    .output-row span:first-child { @apply font-bangla text-textSoft; }
+    .output-row span:last-child { @apply font-mono font-medium text-textMain; }
+    .output-total { @apply mt-5 flex items-center justify-between rounded-lg border border-accent/20 bg-accent/10 px-5 py-4; }
+    .output-total span:first-child { @apply font-bangla text-[15px] text-textSoft; }
+    .output-total .total-amount { @apply font-mono text-[32px] font-medium text-accent; }
+    .output-note { @apply mt-2.5 font-bangla text-sm leading-normal text-textMuted; }
+
+    .checklist { @apply flex flex-col gap-2; }
+    .check-item { @apply flex cursor-pointer select-none items-center gap-3.5 rounded-lg border border-line bg-bg2 px-[18px] py-4 transition-all hover:border-lineStrong; }
+    .check-item.done { @apply border-accent/20 bg-accent/5; }
+    .check-box { @apply flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-[1.5px] border-lineStrong transition-all; }
+    .check-item.done .check-box { @apply border-accent bg-accent; }
+    .check-item.done .check-box::after { content: '✓'; @apply text-[13px] font-bold text-black; }
+    .check-text { @apply font-bangla text-[17px] leading-[1.5] text-textSoft transition-all; }
+    .check-item.done .check-text { @apply text-textMuted line-through; }
+    .check-tag { @apply ml-auto shrink-0 rounded-full px-2.5 py-[3px] text-xs font-bold uppercase tracking-[0.05em]; }
+    .tag-critical { @apply border border-danger/20 bg-danger/10 text-danger; }
+    .tag-important { @apply border border-warning/20 bg-warning/10 text-warning; }
+    .tag-standard { @apply border border-line bg-bg3 text-textMuted; }
+
+    .tips-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4; }
+    .tip-card { @apply rounded-xl2 border border-line bg-bg2 p-5; }
+    .tip-number { @apply mb-3 font-mono text-[34px] font-bold leading-none text-lineStrong; }
+    .tip-title { @apply mb-2 text-base font-bold text-textMain; }
+    .tip-body { @apply font-bangla text-base leading-[1.7] text-textSoft; }
+
+    .aws-grid { @apply grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3; }
+    .aws-item { @apply rounded-lg border border-line bg-bg2 px-[18px] py-4; }
+    .aws-service { @apply mb-1.5 font-mono text-base font-medium text-accent3; }
+    .aws-desc { @apply font-bangla text-sm leading-normal text-textSoft; }
+
+    footer { @apply mt-20 border-t border-line py-10 text-center font-mono text-sm text-textMuted; }
+    .progress-bar { @apply mt-5 h-1 overflow-hidden rounded-sm bg-bg3; }
+    .progress-fill { @apply h-full rounded-sm bg-gradient-to-r from-accent to-accent2 transition-[width] duration-300 ease-out; width: 0; }
+    .progress-text { @apply mt-2 font-mono text-[11px] text-textMuted; }
+    .sep { @apply my-6 border-0 border-t border-line; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-top">
+      <div class="hero-badge">MERN Stack Dev Tool </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
+        <span class="theme-toggle-icon" id="theme-toggle-icon">☀️</span>
+        <span id="theme-toggle-text">Light Mode</span>
+      </button>
+    </div>
+    <h1>ক্লায়েন্ট হ্যান্ডওভার<br><span>কমপ্লিট গাইড</span></h1>
+    <p>হোস্টিং, ডেটাবেজ, ডোমেইন এবং ডিল — সব কিছু এক জায়গায়। প্রজেক্ট শেষ হলে এই গাইড ফলো করো।</p>
+  </section>
+
+  <!-- NAV -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="hosting" role="tab">🖥 হোস্টিং</button>
+    <button class="tab-btn" data-tab="database" role="tab">🗄 ডেটাবেজ</button>
+    <button class="tab-btn" data-tab="domain" role="tab">🌐 ডোমেইন</button>
+    <button class="tab-btn" data-tab="aws" role="tab">☁️ AWS</button>
+    <button class="tab-btn" data-tab="calculator" role="tab">💰 ডিল ক্যালকুলেটর</button>
+    <button class="tab-btn" data-tab="checklist" role="tab">✅ চেকলিস্ট</button>
+    <button class="tab-btn" data-tab="deal" role="tab">🤝 ক্লায়েন্ট ডিল</button>
+  </nav>
+
+  <!-- ========== HOSTING ========== -->
+  <div id="panel-hosting" class="panel active">
+    <div class="section-label">// হোস্টিং তুলনা</div>
+
+    <div class="rec-box">
+      <div class="rec-box-title">💡 MERN-এর জন্য সেরা কম্বো</div>
+      <p><strong class="text-accent">Vercel</strong> (Frontend) + <strong class="text-accent2">Render</strong> (Backend) + <strong class="text-accent4">MongoDB Atlas</strong> (DB) = মাসে মাত্র ~$15 (~৳১,৬৫০)</p>
+    </div>
+
+    <div class="card-grid">
+      <!-- Vercel -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Vercel <span class="badge badge-best ml-2">সেরা</span></div>
+            <div class="mt-1 font-mono text-xs text-textMuted">Frontend Hosting</div>
+          </div>
+          <div class="card-price">$0–$20<small>/মাস</small></div>
+        </div>
+        <div class="pros-cons">
+          <div class="pro">React/Next.js এর জন্য পারফেক্ট</div>
+          <div class="pro">Auto SSL + Global CDN বিনামূল্যে</div>
+          <div class="pro">GitHub push = auto deploy</div>
+          <div class="pro">Preview URLs প্রতি commit-এ</div>
+          <div class="con">Team plan-এ $20/মাস</div>
+          <div class="con">Serverless limit আছে free-তে</div>
+        </div>
+      </div>
+
+      <!-- Render -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Render <span class="badge badge-best ml-2">সেরা</span></div>
+            <div class="mt-1 font-mono text-xs text-textMuted">Backend / Node.js</div>
+          </div>
+          <div class="card-price">$7<small>/মাস (paid)</small></div>
+        </div>
+        <div class="pros-cons">
+          <div class="pro">Express/Node সহজে deploy</div>
+          <div class="pro">Auto HTTPS, GitHub connect</div>
+          <div class="pro">Predictable billing</div>
+          <div class="con">Free = 15 মিনিট idle-এ sleep</div>
+          <div class="con">Production-এ $7/মাস লাগবে</div>
+          <div class="con">Multi-service হলে খরচ বাড়ে</div>
+        </div>
+      </div>
+
+      <!-- Hostinger VPS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Hostinger VPS <span class="badge badge-info ml-2">বড় প্রজেক্ট</span></div>
+            <div class="mt-1 font-mono text-xs text-textMuted">Full Control</div>
+          </div>
+          <div class="card-price">~$5.84<small>/মাস</small></div>
+        </div>
+        <div class="pros-cons">
+          <div class="pro">Full root access</div>
+          <div class="pro">একই VPS-এ সব রাখা যায়</div>
+          <div class="pro">NVMe storage, weekly backup</div>
+          <div class="con">Server management জানতে হবে</div>
+          <div class="con">বাংলাদেশ থেকে পেমেন্ট ঝামেলা</div>
+          <div class="con">Configuration-এ সময় লাগে</div>
+        </div>
+      </div>
+
+      <!-- Local BD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">DianaHost / GotMyHost <span class="badge badge-warn ml-2">লোকাল</span></div>
+            <div class="mt-1 font-mono text-xs text-textMuted">Bangladesh Local</div>
+          </div>
+          <div class="card-price">৳৫০০+<small>/মাস</small></div>
+        </div>
+        <div class="pros-cons">
+          <div class="pro">bKash/Nagad পেমেন্ট</div>
+          <div class="pro">বাংলা সাপোর্ট</div>
+          <div class="con">MERN-এ অপ্টিমাইজড না</div>
+          <div class="con">Uptime নির্ভরযোগ্যতা কম</div>
+          <div class="con">Shared hosting সমস্যা</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-2 rounded-l-none border-l-[3px] border-l-accent3">
+      <div class="card-title mb-2.5 text-sm">⚡ কোনটা কখন বেছে নেবে?</div>
+      <table class="data-table">
+        <thead><tr><th>পরিস্থিতি</th><th>সুপারিশ</th></tr></thead>
+        <tbody>
+          <tr><td>ছোট ক্লায়েন্ট, কম budget</td><td>Vercel + Render $7 + Atlas Flex</td></tr>
+          <tr><td>Medium project, full control দরকার</td><td>Hostinger VPS KVM 1</td></tr>
+          <tr><td>ক্লায়েন্ট শুধু bKash পেমেন্ট করতে চায়</td><td>DianaHost / GotMyHost</td></tr>
+          <tr><td>Enterprise, লাখ+ users</td><td>AWS EC2 + MongoDB Atlas Dedicated</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========== DATABASE ========== -->
+  <div id="panel-database" class="panel">
+    <div class="section-label">// ডেটাবেজ অপশন</div>
+
+    <div class="rec-box">
+      <div class="rec-box-title">💡 MERN-এর জন্য MongoDB Atlas-ই বেস্ট পছন্দ</div>
+      <p>Free tier দিয়ে শুরু করো, ক্লায়েন্টের প্রজেক্ট লাইভ হলে Flex-এ আপগ্রেড করো।</p>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">Free M0 Tier</div>
+        <div class="metric-value text-accent">$0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Flex Tier</div>
+        <div class="metric-value text-accent2">$8–30</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dedicated M10</div>
+        <div class="metric-value text-accent3">$57+</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">M0 Storage</div>
+        <div class="metric-value">512 MB</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>Storage</th>
+            <th>Performance</th>
+            <th>মূল্য/মাস</th>
+            <th>কখন ব্যবহার</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M0 Free <span class="badge badge-free">forever</span></td>
+            <td><code>512 MB</code></td>
+            <td>Shared, 100 ops/s</td>
+            <td class="font-mono text-accent">$0</td>
+            <td>পোর্টফোলিও, MVP, ছোট demo</td>
+          </tr>
+          <tr>
+            <td>Flex Tier <span class="badge badge-best">recommended</span></td>
+            <td><code>5 GB</code></td>
+            <td>Dynamic scaling</td>
+            <td class="font-mono text-accent2">$8–$30</td>
+            <td>Production, Growing project</td>
+          </tr>
+          <tr>
+            <td>Dedicated M10</td>
+            <td><code>10 GB+</code></td>
+            <td>Dedicated vCPU</td>
+            <td class="font-mono text-accent3">$57</td>
+            <td>High traffic, Enterprise</td>
+          </tr>
+          <tr>
+            <td>Dedicated M30+</td>
+            <td><code>40 GB+</code></td>
+            <td>High performance</td>
+            <td class="font-mono text-danger">$200+</td>
+            <td>Large scale production</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card mt-4 border-danger/20">
+      <div class="card-title mb-2.5 text-warning">⚠️ গুরুত্বপূর্ণ সতর্কতা</div>
+      <div class="pros-cons">
+        <div class="con">Free M0-তে ক্লায়েন্টের production দেওয়া unprofessional — Flex ব্যবহার করো</div>
+        <div class="con">Free Render PostgreSQL 90 দিনে expire হয় — MongoDB Atlas M0 expire হয় না</div>
+        <div class="pro">Atlas-এ database ক্লায়েন্টের account-এ create করো, তোমার না</div>
+        <div class="pro">Connection string-এ IP whitelist করতে ভুলবে না</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DOMAIN ========== -->
+  <div id="panel-domain" class="panel">
+    <div class="section-label">// ডোমেইন রেজিস্ট্রেশন</div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">.com (BD থেকে)</div>
+        <div class="metric-value text-accent">৳৮৫০–৯৫০</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">.com.bd (BTCL)</div>
+        <div class="metric-value text-accent2">৳১,৫০০+</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">.com (Namecheap)</div>
+        <div class="metric-value">~$9–14</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Cloudflare DNS</div>
+        <div class="metric-value text-accent">Free</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="data-table">
+        <thead>
+          <tr><th>Provider</th><th>পেমেন্ট পদ্ধতি</th><th>.com দাম</th><th>মন্তব্য</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>XeonBD <span class="badge badge-best">বাংলাদেশ সেরা</span></td>
+            <td>bKash, Nagad, কার্ড</td>
+            <td><code>৳৯৫০/বছর</code></td>
+            <td>ICANN accredited, পুরনো trusted registrar</td>
+          </tr>
+          <tr>
+            <td>BDwebs</td>
+            <td>bKash, Nagad</td>
+            <td><code>৳৮৯৯/বছর</code></td>
+            <td>সস্তা, বাংলাদেশি হোস্টিং কোম্পানি</td>
+          </tr>
+          <tr>
+            <td>Hostinger <span class="badge badge-free">1 বছর ফ্রি</span></td>
+            <td>কার্ড, PayPal, Crypto</td>
+            <td><code>hosting-এর সাথে</code></td>
+            <td>Annual hosting plan কিনলে domain ফ্রি</td>
+          </tr>
+          <tr>
+            <td>Namecheap</td>
+            <td>কার্ড, Crypto</td>
+            <td><code>~$9/বছর</code></td>
+            <td>International standard, reliable</td>
+          </tr>
+          <tr>
+            <td>GoDaddy</td>
+            <td>কার্ড</td>
+            <td><code>~$12+/বছর</code></td>
+            <td>Expensive renewal, avoid করো</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rec-box mt-4 border-warning/25 bg-warning/5">
+      <div class="rec-box-title text-warning">⚡ Domain ম্যানেজমেন্ট টিপস</div>
+      <div class="pros-cons mt-2">
+        <div class="pro">Domain সবসময় ক্লায়েন্টের নামে ও ইমেইলে রেজিস্টার করো</div>
+        <div class="pro">Cloudflare DNS ব্যবহার করো — DDoS protection ও free</div>
+        <div class="pro">তুমি DNS manager হিসেবে access রাখো</div>
+        <div class="con">নিজের নামে domain নিলে পরে ক্লায়েন্টকে ট্রান্সফার ঝামেলা</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== AWS ========== -->
+  <div id="panel-aws" class="panel">
+    <div class="section-label">// AWS — কীসের জন্য কোনটা</div>
+
+    <div class="rec-box border-accent3/25 bg-accent3/5">
+      <div class="rec-box-title text-accent3">AWS কখন লাগবে?</div>
+      <p>AWS হলো enterprise-level solution। শুরুতে দরকার নেই। যখন ক্লায়েন্টের লাখ+ users, strict SLA বা complex infrastructure দরকার, তখন AWS-এ যাও।</p>
+    </div>
+
+    <div class="aws-grid">
+      <div class="aws-item">
+        <div class="aws-service">EC2</div>
+        <div class="aws-desc">Virtual Private Server। Hostinger VPS-এর মতো কিন্তু অনেক বেশি powerful ও scalable। MERN backend এখানে deploy হয়।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">S3</div>
+        <div class="aws-desc">File ও Image storage। User upload feature থাকলে S3 ব্যবহার করো। ৳১/GB এর মতো খরচ।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">CloudFront</div>
+        <div class="aws-desc">Global CDN। সারা বিশ্বে fast content delivery। Static site এর জন্য Vercel-ই যথেষ্ট।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">Route 53</div>
+        <div class="aws-desc">DNS management। Domain routing ও health check। Cloudflare দিয়েও হয় বিনামূল্যে।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">Lambda</div>
+        <div class="aws-desc">Serverless functions। Vercel Functions-এর মতো কিন্তু আরো powerful। Event-driven tasks-এ কাজে লাগে।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">RDS</div>
+        <div class="aws-desc">Managed relational database (MySQL/PostgreSQL)। MongoDB ব্যবহার করলে MongoDB Atlas-ই ভালো।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">Elastic Beanstalk</div>
+        <div class="aws-desc">Render-এর মতো easy deploy। Node.js app সহজে host করা যায় EC2-তে।</div>
+      </div>
+      <div class="aws-item">
+        <div class="aws-service">SES</div>
+        <div class="aws-desc">Email sending service। ক্লায়েন্টের app থেকে transactional email পাঠাতে সস্তায় ব্যবহার করা যায়।</div>
+      </div>
+    </div>
+
+    <div class="card mt-5">
+      <div class="card-title mb-4">AWS vs Simpler Alternatives</div>
+      <table class="data-table">
+        <thead><tr><th>দরকার</th><th>Simple (শুরুতে)</th><th>AWS (বড় scale-এ)</th></tr></thead>
+        <tbody>
+          <tr><td>Frontend hosting</td><td>Vercel</td><td>S3 + CloudFront</td></tr>
+          <tr><td>Backend server</td><td>Render</td><td>EC2 / Elastic Beanstalk</td></tr>
+          <tr><td>Database</td><td>MongoDB Atlas</td><td>MongoDB Atlas / DocumentDB</td></tr>
+          <tr><td>File storage</td><td>Cloudinary (free tier)</td><td>S3</td></tr>
+          <tr><td>Email</td><td>Resend.com</td><td>AWS SES</td></tr>
+          <tr><td>DNS</td><td>Cloudflare (free)</td><td>Route 53</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========== CALCULATOR ========== -->
+  <div id="panel-calculator" class="panel">
+    <div class="section-label">// মাসিক খরচ ক্যালকুলেটর</div>
+
+    <div class="calc-wrapper">
+      <div class="calc-inputs">
+        <div class="calc-row">
+          <label>Frontend (Vercel)</label>
+          <select id="c-frontend">
+            <option value="0">Hobby — Free ($0)</option>
+            <option value="20">Pro ($20/মাস)</option>
+          </select>
+        </div>
+        <div class="calc-row">
+          <label>Backend (Render)</label>
+          <select id="c-backend">
+            <option value="0">Free ($0) — spin down!</option>
+            <option value="7" selected>Starter ($7/মাস)</option>
+            <option value="25">Standard ($25/মাস)</option>
+            <option value="85">Pro ($85/মাস)</option>
+          </select>
+        </div>
+        <div class="calc-row">
+          <label>Database (MongoDB Atlas)</label>
+          <select id="c-db">
+            <option value="0">M0 Free ($0)</option>
+            <option value="8" selected>Flex ($8/মাস)</option>
+            <option value="30">Flex Max ($30/মাস)</option>
+            <option value="57">Dedicated M10 ($57/মাস)</option>
+          </select>
+        </div>
+        <div class="calc-row">
+          <label>Domain (বার্ষিক)</label>
+          <select id="c-domain">
+            <option value="0">নেই ($0)</option>
+            <option value="1">.com BD রেজিস্ট্রার (~$1/মাস)</option>
+            <option value="1">Namecheap .com (~$1/মাস)</option>
+          </select>
+        </div>
+        <div class="calc-row">
+          <label>Dollar রেট (৳)</label>
+          <input class="w-20" type="number" id="c-rate" value="110" min="90" max="140" step="1">
+        </div>
+        <div class="border-t border-line pt-3 font-mono text-sm text-textMuted">— তোমার চার্জ —</div>
+        <div class="calc-row">
+          <label>Monthly Maintenance Fee</label>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono text-xs text-textMuted">৳</span>
+            <input class="w-[90px]" type="number" id="c-maintenance" value="2000" min="0" step="500">
+          </div>
+        </div>
+        <div class="calc-row">
+          <label>Markup (Infrastructure-এ %)</label>
+          <select id="c-markup">
+            <option value="0">0% (শুধু cost pass করো)</option>
+            <option value="20" selected>20% margin</option>
+            <option value="30">30% margin</option>
+            <option value="50">50% margin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="calc-output">
+        <div class="output-title">// মাসিক ব্রেকডাউন</div>
+        <div class="output-row"><span>Frontend (Vercel)</span><span id="o-frontend">$0</span></div>
+        <div class="output-row"><span>Backend (Render)</span><span id="o-backend">$7</span></div>
+        <div class="output-row"><span>Database (MongoDB)</span><span id="o-db">$8</span></div>
+        <div class="output-row"><span>Domain (monthly)</span><span id="o-domain">$1</span></div>
+        <div class="output-row font-semibold"><span>Infrastructure subtotal</span><span id="o-subtotal">$16</span></div>
+        <div class="output-row"><span>Markup (<span id="o-markup-pct">20</span>%)</span><span id="o-markup">$3.20</span></div>
+        <div class="output-row"><span>BDT (Infrastructure+markup)</span><span id="o-bdt">৳2,112</span></div>
+        <div class="output-row"><span>Maintenance fee</span><span id="o-maintenance">৳2,000</span></div>
+        <div class="output-total">
+          <span>ক্লায়েন্টকে চার্জ করো</span>
+          <div class="total-amount" id="o-total">৳4,112</div>
+        </div>
+        <div class="output-note" id="o-note">Infrastructure খরচ: $16/মাস → ৳1,760 + 20% markup = ৳2,112। তার উপর তোমার maintenance ৳2,000।</div>
+      </div>
+    </div>
+
+    <div class="rec-box mt-5">
+      <div class="rec-box-title">💡 ডিল টিপস</div>
+      <p>Infrastructure খরচ ক্লায়েন্টকে transparent ভাবে দেখাও। তোমার maintenance fee আলাদা রাখো। এতে trust বাড়ে।</p>
+    </div>
+  </div>
+
+  <!-- ========== CHECKLIST ========== -->
+  <div id="panel-checklist" class="panel">
+    <div class="section-label">// হ্যান্ডওভার চেকলিস্ট</div>
+
+    <div id="progress-section" class="mb-5">
+      <div class="mb-1 flex items-center justify-between">
+        <span class="font-mono text-xs text-textMuted">Progress</span>
+        <span class="font-mono text-xs text-accent" id="progress-text">0 / 12 done</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="checklist" id="checklist-container"></div>
+  </div>
+
+  <!-- ========== DEAL ========== -->
+  <div id="panel-deal" class="panel">
+    <div class="section-label">// ক্লায়েন্টের সাথে ডিল</div>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-number">01</div>
+        <div class="tip-title">দুটো আলাদা fee রাখো</div>
+        <div class="tip-body">Development fee (একবার, প্রজেক্ট শেষে) এবং Monthly retainer (ongoing, infrastructure + maintenance) এই দুটো সবসময় আলাদা contract-এ রাখো।</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-number">02</div>
+        <div class="tip-title">Infrastructure খরচ transparent রাখো</div>
+        <div class="tip-body">Render $7, MongoDB $8, Domain $1 — ক্লায়েন্টকে actual invoice দেখাও। এর উপর তোমার service markup যোগ করো। এতে বিশ্বাস বাড়ে।</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-number">03</div>
+        <div class="tip-title">Ownership স্পষ্ট রাখো</div>
+        <div class="tip-body">Domain = ক্লায়েন্টের নামে। Hosting/DB account = ক্লায়েন্টের ইমেইলে (তুমি admin)। Code = ক্লায়েন্টের GitHub-এ। তুমি contractor, owner না।</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-number">04</div>
+        <div class="tip-title">পেমেন্ট পলিসি আগে ঠিক করো</div>
+        <div class="tip-body">ক্লায়েন্টের কার্ড না থাকলে তুমি পে করো, তারপর ক্লায়েন্ট তোমাকে bKash করবে। এই cycle-এর payment date লিখিত রাখো।</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-number">05</div>
+        <div class="tip-title">SLA সম্পর্কে সৎ থাকো</div>
+        <div class="tip-body">যদি 99.9% uptime guarantee দিতে না পারো, বলো না। "Best effort" বলো। লিখিত guarantee দিলে সেটা অনুযায়ী support দেওয়ার প্রতিশ্রুতি রাখতে হবে।</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-number">06</div>
+        <div class="tip-title">Annual contract ডিসকাউন্ট দাও</div>
+        <div class="tip-body">মাসিক ৳4,000 = বার্ষিক ৳48,000। Annual pay-এ ১০-১৫% ডিসকাউন্ট দাও। তোমার guaranteed income, ক্লায়েন্টের savings।</div>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <div class="card">
+      <div class="card-title mb-4">📝 Contract-এ যা অবশ্যই থাকবে</div>
+      <table class="data-table">
+        <thead><tr><th>বিষয়</th><th>কী লিখবে</th></tr></thead>
+        <tbody>
+          <tr><td>Payment terms</td><td>মাসের ১ তারিখের মধ্যে পেমেন্ট, দেরি হলে service pause</td></tr>
+          <tr><td>Scope of maintenance</td><td>Bug fix কি include? নতুন feature কি extra charge?</td></tr>
+          <tr><td>Infrastructure ownership</td><td>ক্লায়েন্ট account-এর credentials কার কাছে থাকবে</td></tr>
+          <tr><td>Notice period</td><td>Service বন্ধ করতে হলে ৩০ দিন আগে জানাতে হবে</td></tr>
+          <tr><td>Backup policy</td><td>Database backup কতদিন পর পর, কে দায়ী</td></tr>
+          <tr><td>Price revision</td><td>Dollar rate বাড়লে বা service cost বাড়লে কী হবে</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="container">
+    <p>MERN Stack Handover Guide · Claude AI দ্বারা তৈরি · ডলার রেট পরিবর্তনশীল</p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
